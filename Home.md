@@ -12,6 +12,7 @@ Right now, this wiki will mostly document the MSN TV 2 service as that is the pa
 - [Partial archive of service content from the MSN TV 2 service](https://archive.org/details/msntv2-service-content)
 - [Guide on installing Linux on the MSN TV 2](https://wiki.webtv.zone/mediawiki/index.php/Installing_Linux_on_the_MSN_TV_2_(RM4100))
 - [Archive.org upload of MSN TV 2 firmware images](https://archive.org/details/Msntv2FirmwareRoms)
+- [msn_tv2 repository by PolybiusProxy](https://github.com/polybiusproxy/msn_tv2) - Contains extracted CompressFS files from the MSN TV 2 firmware (4.3.6214.0)
 - [CompressFS tools (works with MSN TV 2 firmware partitions)](https://archive.org/details/compressfs-tools)
 - [MSN TV 2 archive on Midnight Channel archive](https://archive.midnightchannel.net/zefie/files/msntv2/) **(WARNING: Ads)**
 
