@@ -126,12 +126,10 @@ If the box ID is valid, but does not have an active MSN TV subscription, then wh
 
 If the box ID is valid and also has an active subscription, then it will do the following:
 
-(TODO: Add links to dedicated pages for JavaScript functions)
-
-- The service script sent from the server will first configure the UTC time on the box using the function `tvShell.DeviceControl.SetClock(hh, mm, ss, mo, dd, yyyy)`. Then, either this service or the service following it (UserCheck) will set the time zone using the function `tvShell.DeviceControl.SetTimeZone(normalOffset, normalName, daylightOffset, daylightName)`. Since the time zone was a setting that could be configured on an MSN TV user account, it is unclear if BoxCheck or UserCheck took care of setting the time zone.
+- The service script sent from the server will first configure the UTC time on the box using the function [`tvShell.DeviceControl.SetClock(hh, mm, ss, mo, dd, yyyy)`](DeviceControl-Class#setclockhh-mm-ss-mo-dd-yyyy). Then, either this service or the service following it (UserCheck) will set the time zone using the function [`tvShell.DeviceControl.SetTimeZone(normalOffset, normalName, daylightOffset, daylightName)`](DeviceControl-Class#settimezonestandardoffset-standardname-daylightoffset-daylightname). Since the time zone was a setting that could be configured on an MSN TV user account, it is unclear if BoxCheck or UserCheck took care of setting the time zone.
     - `SetTimeZone` will only work properly if you specify either the normal time offset and name, or the daylight offset and name alone. Setting both will cause the function to not work properly.
     - While both functions are known to work correctly when executed on a real MSN TV 2 box, the `ClockSet` variable in DeviceControl remains `false` once the box is logged in with the current scripts used for testing. This variable is used by the MSN TV 2 browser application to at least determine if it is authorized to access offline apps (Music, Photos, Videos). If the `ClockSet` variable is `false`, then the MSN TV 2 will refuse to run them at all. It is currently unknown how to make this variable `true`.
-- The script will then initiate account authentication through Passport (ADD LINK).
+- The script will then initiate account authentication through Passport.
 - If user authentication is successful, and specifically if the request for the MSN TV token is successful, then a callback configured by the service script will tell the service panel to go to UserCheck, using the Passport token for MSN TV as a query parameter.
     - Example: `https://sg1.trusted.msntv-thrash.msn.com/connection/GatePage.aspx?phase=UserCheck&purpose=Authorize&t={URL-encoded token data}&p=...`
     - Up until very late into the service's life, the token in the UserCheck URL does not appear to have been URL-encoded.
@@ -148,7 +146,7 @@ It's not entirely known what would happen if the box ID is not authentic or is r
 
 This service will check if the Passport token data sent in the query parameters is valid. If it is, then a service script is sent to the box that effectively unlocks it and gives it all the necessary information it needs to use the MSN TV service. This service is also pretty involved, and unfortunately, doesn't have its original service script archived. Most of the functionality of this script has been able to be recreated through hours of reverse engineering the MSN TV 2 browser application's code as well as using knowldge obtained from MSN TV 2 event logs, so this page will attempt to describe most of what this script does as accurately as possible.
 
-The script will first tell the box to add a bunch of services to both the current user's service list and the box's persistent global service list. A list of known services used by the MSN TV 2 service can be found here. (ADD LINK TO LIST OF KNOWN SERVICES)
+The script will first tell the box to add a bunch of services to both the current user's service list and the box's persistent global service list. A list of known services used by the MSN TV 2 service can be found [here](Known-MSN-TV-2-Services).
 
 - The user's service list contains most of the main services needed to communicate with MSN TV, and this list is only kept for as long as the user's session is active (before the user signs out or powers off the box). This service list is stored in the `CurrentUser` object from `tvShell.UserManager` as `ServiceList`
 - The persistent service list contains services that the box will most likely need to contact when it's not connected to MSN TV (login services, password reset, etc.), and is saved globally on the box. This service list can be accessed from the `tvShell.ServiceList` object, and is stored on the third partition of the MSN TV 2's CompactFlash in `Shell\ServiceList\Services.dat`. To save the contents of the persistent service list to the box, call `tvShell.ServiceList.Save()`
@@ -335,7 +333,7 @@ Then it's believed that the script will also add some services to the current us
 | Livefilestore::AuthServer | TBD                                                                                                                           | Observed as `livefilestore.com`                        | Service policy for `livefilestore.com`      |
 | chat::ServiceTarget       | Likely used back when MSN TV Chat used the MSN Chat servers. This service was no longer used once MSN TV Chat switched to IRC | Observed as `chat.msn.com`                             | Service policy for MSN Chat                 |
 
-At some point in the script, it will also use the MSN TV event sink ActiveX control to set a callback on the LoginManager for the function `IDCRLOnAuthStateChanged`, which will trigger whenever IDCRL authentication is finished:
+At some point in the script, it will also use the MSN TV event sink ActiveX control to set a callback on the LoginManager for the function [`IDCRLOnAuthStateChanged`](LoginManager-Class#idcrlonauthstatechangedresult-authstate-requeststatus-user-servicetarget-servicepolicy-token-webflowurl), which will trigger whenever IDCRL authentication is finished:
 ```js
  var sink = new ActiveXObject("MSNTV.MultipleEventSink");
  ...
@@ -361,7 +359,7 @@ tvShell.LoginManager.IDCRLInitialize(serviceflavor);
 tvShell.LoginManager.IDCRLLogonAndAuthToServices(serviceArgs[serviceflavor]);
 ```
 
-These functions will both initialize IDCRL with the service environment ID, and then give it the list of services to authenticate on. Before firmware 5.5, the `IDCRLLogonAndAuthToServices` function also required another parameter, which would be an integer and usually had a value of 0. Then the IDCRL control will contact the login servers at login.live.com and authenticate the user account there.
+These functions will both initialize IDCRL with the service environment ID, and then give it the list of services to authenticate on. Before firmware 5.5, the [`IDCRLLogonAndAuthToServices`](LoginManager-Class#idcrllogonandauthtoservicesargs-indexinterested) function also required another parameter, which would be an integer and usually had a value of 0. Then the IDCRL control will contact the login servers at login.live.com and authenticate the user account there.
 
 ### Login Callback
 
