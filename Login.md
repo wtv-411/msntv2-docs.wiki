@@ -365,7 +365,7 @@ These functions will both initialize IDCRL with the service environment ID, and 
 
 Once IDCRL login succeeds or fails, it will trigger the `IDCRLOnAuthStateChanged` event previously registered on the MSN TV event sink for each service it attempted to authenticate to. Information sent to the callback function includes the email of the user who was authenticated, a token if authentication succeeded for the current service target, and various status codes.
 
-While what the original service script would do when this callback is triggered is currently undocumented, it is known for certain that the callback function would require a token for the `msntv.msn.com` service. If it received that token, then it would add the URL encoded `t` and `p` values as query parameters to the URL for UserCheck before making the service panel navigate to the URL. BoxCheck would not care about any other services that happened to fail authentication. If authentication for `msntv.msn.com` fails, then the script was expected to handle the error gracefully.
+While what the original service script would do when this callback is triggered is currently undocumented, it is known for certain that the callback function would require a token for the `msntv.msn.com` service. If it received that token, then after receiving all tokens for every other service, it would add the URL encoded `t` and `p` tokens sent for `msntv.msn.com` as query parameters to the URL for UserCheck before making the service panel navigate to it. BoxCheck would not care about any other services that happened to fail authentication. If authentication for `msntv.msn.com` fails, then the script was expected to handle the error gracefully.
 
 ## Pre-5.x
 
