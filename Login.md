@@ -292,7 +292,7 @@ There are two methods of initiating Passport authentication on the MSN TV 2: one
 
 ## 5.x (IDCRL)
 
-In the BoxCheck service script, various IDCRL related variables are defined. These include status codes meant to be used for event logging, and more importantly, an array containing a list of services for each service environment (production, PPE, and internal) that the MSN TV 2 should authenticate on with the current user account. The services are stored as sequential arguments in a single array, with each service consisting of the domain of the service, its service policy, and two integers that have an unknown purpose and usually have a value of 0. The array will look something like this:
+In the BoxCheck service script, various IDCRL related variables are defined. These include status codes meant to be used for event logging, and more importantly, an array containing a list of services for each service environment (production, PPE, and integration) that the MSN TV 2 should authenticate on with the current user account. The services are stored as sequential arguments in a single array, with each service consisting of the domain of the service, its service policy, and two integers that have an unknown purpose and usually have a value of 0. The array will look something like this:
 
 ```js
  var serviceArgs = new Array(); // [ProductionArgs, PPEArgs, INTArgs]
@@ -303,7 +303,7 @@ In the BoxCheck service script, various IDCRL related variables are defined. The
 							   "spaces.live.com", "MBI",  0,  0
 							  ); // Production service
  var PPEArgs = new Array(); // Pre-production environment
- var INTArgs = new Array(); // Internal service
+ var INTArgs = new Array(); // Integration service
  serviceArgs[0] = ProductionArgs;
  serviceArgs[1] = PPEArgs;
  serviceArgs[2] = INTArgs;
@@ -326,7 +326,7 @@ When the service script is ready to start IDCRL authentication, it will first de
  }
 ```
 
-If the domain part of the email address contains the string `testdrive` (testdrive.webtv.net?) or a `-ppe` suffix, then the script will use the arguments for the pre-production environment. If the domain contans the `-int` suffix, then the arguments for the internal environment are used. Otherwise, the production environment arguments will be used.
+If the domain part of the email address contains the string `testdrive` (testdrive.webtv.net?) or a `-ppe` suffix, then the script will use the arguments for the pre-production environment. If the domain contans the `-int` suffix, then the arguments for the integration environment are used. Otherwise, the production environment arguments will be used.
 
 Then it's believed that the script will also add some services to the current user's service list using information from the chosen service arguments to tell local MSN TV 2 applications (Messenger, Favorites) how to authenticate. Some of the known services created this way include:
 
