@@ -182,7 +182,7 @@ Here is an example script showing how UserCheck would have added the services:
     entry.URL = 'https://www.msn.com';
     entry.Safe = true;
     entry = tvShell.UserManager.CurrentUser.ServiceList.Add('messenger::root');
-    entry.URL = '1'; // If value is set, then messenger is enabled. If value is null or service doesn't exist, then messenger is disabled.
+    entry.URL = 'http://messenger.hotmail.com:1863';
     entry.Safe = true;
     ...
     // ServiceList - For services that will persist on the box
