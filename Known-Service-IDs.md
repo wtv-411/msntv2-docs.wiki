@@ -142,11 +142,11 @@ URL for MSN TV maps service
 
 ## `messenger::root`
 
-Service that tells the MSN TV 2 if user has Messenger feature enabled.
+Service that tells the MSN TV 2 if user has Messenger feature enabled. Contains a URL with the Messenger server and port for the MSN TV 2 to connect to Messenger with, if it is allowed to use the feature.
 
 According to JavaScript in the version 1/dial-up version of the MSN TV home page, if any value is set for the service URL, then Messenger is enabled. If that's not the case, or if the service doesn't exist, then Messenger is disabled.
 
-- URL value(s): Unknown
+- URL value(s): Messenger server host name and port as an HTTP URL (e.g., `http://contoso.com:1863`)
 - Description: N/A
 - Safe?: Yes
 
