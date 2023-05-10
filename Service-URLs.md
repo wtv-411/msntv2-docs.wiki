@@ -62,7 +62,7 @@ Keep in mind that not all centers were hosted by MSN TV. Some were simply links 
 - `http://msntv.msn.com/Pages/Shopping/Main.aspx` - Shopping center
 - `http://msntv.msn.com/Pages/Games/Home.aspx` - Games center
 
-# E-mail (`mail-sg`)
+# E-mail (mail-sg)
 
 - `http://mail-sgN.msntv.msn.com/apps/mail/listmail.aspx` - Assumed to open the user's email inbox
     - Optional Parameters:
@@ -70,6 +70,8 @@ Keep in mind that not all centers were hosted by MSN TV. Some were simply links 
         - `ts`: Integer. Unsure what the value is used for. Possibly a timestamp?
         - `start`: Integer. Observed value is `1`. Function unknown
         - `sort`: Observed values are `dd` and `da`. Function unknown
+- `http://mail-sgN.msntv.msn.com/apps/mail/login.aspx?ru={ru}&t={t token}...` - Service assumed to authenticate an MSN TV user to the Mail service. While the `ru` and `t` parameters are confirmed, it's unknown if the `p` part of the Passport token or any other parameters are sent with the URL
+    - `ru`: URL to redirect to after authentication. Only known URL used is a Mail SG URL to listmail
 - `http://mail-sgN.msntv.msn.com/apps/mail/listfolder.aspx` - ???
 - `http://mail-sgN.msntv.msn.com/apps/mail/listmail.aspx?folder={folder}` - Opened a folder in a user's email account
 - `http://mail-sgN.msntv.msn.com/apps/mail/readmail.aspx?folder={folder}` - Function unknown
@@ -80,7 +82,12 @@ Keep in mind that not all centers were hosted by MSN TV. Some were simply links 
         - `action`: Integer. Values observed are `move`, `delete`, and `report`
         - `ts`: Integer
         - `target`: Observed value is `Saved`. Function unknown
-- `http://mail-sgN.msntv.msn.com/apps/mail/writemail.aspx?action={action}&folder={folder}&id={id}` - Assumed to show a page for an MSN TV user to write an e-mail. Observed `action` value is `forward`
+- `http://mail-sgN.msntv.msn.com/apps/mail/writemail.aspx` - Assumed to show a page for an MSN TV user to write an e-mail. 
+    - Optional Parameters:
+        - `to`: Target email address
+        - `action`: Observed value is `forward`. Function unknown
+        - `folder`: String. Function unknown
+        - `id`: Value of either a formatted string of `MSG{random decimal number}` or a GUID. Function unknown
 - `http://mail-sgN.msntv.msn.com/apps/mail/setting.aspx` - ???
 - `http://mail-sgN.msntv.msn.com/apps/mail/deletemail.aspx` - ???
     - `camefrom`: Optional parameter. Observed value is `inbox`
