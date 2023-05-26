@@ -72,7 +72,7 @@ URL to the MSN TV home page.
 
 - Original URL(s): `http://msntv.msn.com/pages/home/home.aspx?WANProvider={WANProvider}`
 - Description: N/A
-- Safe?: Yes(?)
+- Safe?: Yes
 - Key code: `0xAC` (Home button)
 
 ## `home::backendproxy`
