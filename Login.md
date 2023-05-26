@@ -128,13 +128,12 @@ If the box ID is valid, but does not have an active MSN TV subscription, then wh
 
 If the box ID is valid and also has an active subscription, then it will do the following:
 
-- The service script sent from the server will first configure the UTC time on the box using the function [`tvShell.DeviceControl.SetClock(hh, mm, ss, mo, dd, yyyy)`](DeviceControl-Class#setclockhh-mm-ss-mo-dd-yyyy). Then, either this service or the service following it (UserCheck) will set the time zone using the function [`tvShell.DeviceControl.SetTimeZone(normalOffset, normalName, daylightOffset, daylightName)`](DeviceControl-Class#settimezonestandardoffset-standardname-daylightoffset-daylightname). Since the time zone was a setting that could be configured on an MSN TV user account, it is unclear if BoxCheck or UserCheck took care of setting the time zone.
-    - `SetTimeZone` will only work properly if you specify either the normal time offset and name, or the daylight offset and name alone. Setting both will cause the function to not work properly.
-    - While both functions are known to work correctly when executed on a real MSN TV 2 box, the `ClockSet` variable in DeviceControl remains `false` once the box is logged in with the current scripts used for testing. This variable is used by the MSN TV 2 browser application to at least determine if it is authorized to access offline apps (Music, Photos, Videos). If the `ClockSet` variable is `false`, then the MSN TV 2 will refuse to run them at all. It is currently unknown how to make this variable `true`.
+- The service script sent from the server will first configure the UTC time on the box using the function [`tvShell.DeviceControl.SetClock(hh, mm, ss, mo, dd, yyyy)`](DeviceControl-Class#setclockhh-mm-ss-mo-dd-yyyy).
+    - While this function and SetTimeZone are known to work correctly when executed on a real MSN TV 2 box, the `ClockSet` variable in DeviceControl remains `false` once the box is logged in with the current scripts used for testing. This variable is used by the MSN TV 2 browser application to at least determine if it is authorized to access offline apps (Music, Photos, Videos). If the `ClockSet` variable is `false`, then the MSN TV 2 will refuse to run them at all. It is currently unknown how to make this variable `true`.
 - If the box is connecting with MSN Dial-up (`WANProvider` is set to `MSNIANB`), the script will then check if the box has up to date MSN access numbers by checking if it has an MSNIA connector for `LocalPOP` and if the phonebook of said connector has access numbers (the phonebook is considered "expired" if it no longer has any access numbers). While the original code used for this purpose is lost, it is likely the script checked if the `LocalPOP` connector existed in either the `CurrentConnector` property of `MSNIAManager` or in the `MSNIAManager.Connectors` array, create it if it didn't already exist, and call `Poptimize()` on the connector using the box's area code and exchange, if both were set (e.g., `connector.Poptimize("0", areaCode, exchange)`).
     - Calling `Poptimize()` would make the MSN TV 2 contact an external web service hosted on `http://poptimize.msn.com/poptimize.dll`, which would give the MSN TV 2 the access numbers it would need to dial locally. This service is still up and is still used for MSN Dial-up, but the specific request the MSN TV 2 sends no longer works on the servers. Poptimization is covered [here](Poptimization-(MSNIA)).
     - It's assumed that if the local MSN access numbers were updated by the BoxCheck script, then it would set the `ErrorCode` property in `tvShell.ConnectionManager.WANManager` to `ConnectError_Reconnect` (integer value 9) and terminate execution, which would tell the box to go to the access numbers page to show the user which numbers they want to use. Whether this is 100% accurate to how the original script would work cannot be verified at the moment.
-- The script will then initiate account authentication through [Passport](#Passport) if the current user account has been set by the box for the service to authenticate.
+- The script will then initiate account authentication through [Passport](#Passport) if the current user account has been set by the box for the service to authenticate. If the current user has not been set on the box and the script has not performed poptimization, it would immediately return the user to the login screen (i.e., set the `tvShell.ConnectionManager.ServiceState` property to `ReSignIn`).
 - If user authentication is successful, and specifically if the request for the MSN TV token is successful, then a callback configured by the service script will tell the service panel to go to UserCheck, using the Passport token for MSN TV as a query parameter.
     - Example: `https://sg1.trusted.msntv-thrash.msn.com/connection/GatePage.aspx?phase=UserCheck&purpose=Authorize&t={URL-encoded token data}&p=...`
     - Up until very late into the service's life, the token in the UserCheck URL did not appear to have been URL-encoded.
@@ -145,11 +144,11 @@ It's not entirely known what would happen if the box ID is not authentic or is r
 
 ## `UserCheck::Authorize`(Auth)
 
-* Endpoints: `/connection/GatePage.aspx?phase=UserCheck&purpose=Authorize&t={t}&p={p}` (SG), `/connection/Auth.aspx?t={t}&p={p}` (Used on SG servers pre-2006)
+* Endpoints: `/connection/GatePage.aspx?phase=UserCheck&purpose=Authorize&t={t}&p={p}...` (SG), `/connection/Auth.aspx?t={t}&p={p}...` (Used on SG servers pre-2006)
 
 * Methods Used: GET(?)
 
-This service will check if the Passport token data sent in the query parameters is valid. If it is, then a service script is sent to the box that effectively unlocks it and gives it all the necessary information it needs to use the MSN TV service. It is known that the token data is sent to this service as parameters, but there may also be other parameters sent to this service that have not been captured by the event logs that have been analyzed thus far. This service is also pretty involved, and unfortunately, doesn't have its original service script archived. Most of the functionality of this script has been able to be recreated through hours of reverse engineering the MSN TV 2 browser application's code as well as using knowledge obtained from MSN TV 2 event logs, so this page will attempt to describe most of what this script does as accurately as possible.
+This service will check if the Passport token data sent in the query parameters is valid. If it is, then a service script is sent to the box that effectively unlocks it and gives it all the necessary information it needs to use the MSN TV service. It is known that the token data is sent to this service as parameters, but there may also be other parameters sent to this service that have not been captured by the event logs that have been analyzed thus far. This service is also pretty involved, and unfortunately, doesn't have its original service script archived. Most of the functionality of this script has been able to be recreated through reverse engineering the MSN TV 2 browser application's code as well as using knowledge obtained from MSN TV 2 event logs, so this page will attempt to describe most of what this script does as accurately as possible.
 
 The script will first tell the box to add a bunch of services to both the current user's service list and the box's persistent global service list. A list of known services used by the MSN TV 2 service can be found [here](Known-MSN-TV-2-Services).
 
@@ -161,6 +160,9 @@ The script will first tell the box to add a bunch of services to both the curren
     - `SystemInfo::home` (System information) keycode: `0xAB`
     - `search::main` (MSN TV Search) keycode: `0xAA`
 - A service can be marked as "safe" by setting its `Safe` property to `true`. The purpose of this isn't entirely clear, although it might be related to the `window.external.GetSafeServiceURL` function. Services that aren't meant to be directly used by the MSN TV 2 browser usually don't tend to have the Safe property set to `true`.
+- The Messenger client on the MSN TV 2 makes use of services in the user's service list in order to work. If the user is authorized to use the feature, the services `messenger::root` and `messenger::passport` will be set.
+    - `messenger::root` specifies the host name and port of the Messenger server to connect to in the form of an HTTP URL (e.g., `http://contoso.com:1863`) and is a safe service. The MSN TV home page (at least the dial-up version) will check the presence of this service to determine if it should open the Messenger panel or show an error message to the user. It's likely that if the user wasn't authorized to use Messenger, the service would simply not be added by UserCheck.
+    - `messenger::passport` is also required to be present in the service list for Messenger to work, but its purpose is unknown and likely needs a certain value, as otherwise login will not fully work on Messenger.
 
 Here is an example script showing how UserCheck would have added the services:
 
@@ -184,6 +186,8 @@ Here is an example script showing how UserCheck would have added the services:
     entry = tvShell.UserManager.CurrentUser.ServiceList.Add('messenger::root');
     entry.URL = 'http://messenger.hotmail.com:1863';
     entry.Safe = true;
+    entry = tvShell.UserManager.CurrentUser.ServiceList.Add('messenger::passport');
+    entry.URL = 'value';
     ...
     // ServiceList - For services that will persist on the box
     tvShell.ServiceList.Clear();
@@ -222,6 +226,11 @@ Here is an example script showing how UserCheck would have added the services:
 
 As shown in the example, both the user and global service list should be cleared before adding in services at this stage.
 
+The script should then set the time zone using the function [`tvShell.DeviceControl.SetTimeZone(normalOffset, normalName, daylightOffset, daylightName)`](DeviceControl-Class#settimezonestandardoffset-standardname-daylightoffset-daylightname). Since the time zone was a setting that could be configured on an MSN TV user account, it is believed that this service took care of setting the time zone.
+
+- The way `SetTimeZone` works is that the server specifies the normal time offset and name, and optionally sets the daylight offset and name if appropriate. The daylight offset is the amount of minutes to add to the normal offset to account for daylight savings time.
+- This function has a quirk where if a box connects after a cold boot and this function is executed in a service script, the time will be offset 2 hours ahead of the actual time. This will correct itself on subsequent logins. It is unknown why this occurs or if/how this was worked around in the original service scripts.
+
 The script will then tell the box to set its service state in `ConnectionManager` to the string `Authorized`, which tells it that it has been authorized to use the MSN TV service. It then directly sets the URL of the main panel to the MSN TV home page using the URL from the `home::home` service, and clears any previous history from the browser to prevent it from being saved:
 
 ```js
@@ -243,8 +252,6 @@ tvShell.UserManager.OfflineAppMaxAccessDays = 20;
 tvShell.UserManager.OfflineAppMaxAccessTimes = 20;
 tvShell.UserManager.Save();
 ```
-
-It is currently believed that if the feature is enabled, the service script would set up Messenger for the user. How it did this is undocumented.
 
 It's also believed that UserCheck and other service scripts will perform other tasks before finishing the login process:
 
