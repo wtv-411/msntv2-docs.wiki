@@ -4,7 +4,7 @@ This page will contain a list of known services used by MSN TV 2. This page will
 
 # Usage
 
-To get the URL of a service from an Anduril service page, a JavaScript function `window.external.GetSafeServiceURL('SERVICE_ID')` is called.
+To get the URL of a service from an Anduril service page, a JavaScript function `window.external.SafeGetServiceURL('SERVICE_ID')` is called.
 
 # Built-in Services
 
