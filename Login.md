@@ -132,6 +132,19 @@ If the box ID is valid and also has an active subscription, then it will do the 
     - While this function and SetTimeZone are known to work correctly when executed on a real MSN TV 2 box, the `ClockSet` variable in DeviceControl remains `false` once the box is logged in with the current scripts used for testing. This variable is used by the MSN TV 2 browser application to at least determine if it is authorized to access offline apps (Music, Photos, Videos). If the `ClockSet` variable is `false`, then the MSN TV 2 will refuse to run them at all. It is currently unknown how to make this variable `true`.
 - If the box is connecting with MSN Dial-up (`WANProvider` is set to `MSNIANB`), the script will then check if the box has up to date MSN access numbers by checking if it has an MSNIA connector for `LocalPOP` and if the phonebook of said connector has access numbers (the phonebook is considered "expired" if it no longer has any access numbers). While the original code used for this purpose is lost, it is likely the script checked if the `LocalPOP` connector existed in either the `CurrentConnector` property of `MSNIAManager` or in the `MSNIAManager.Connectors` array, create it if it didn't already exist, and call `Poptimize()` on the connector using the box's area code and exchange, if both were set (e.g., `connector.Poptimize("0", areaCode, exchange)`).
     - Calling `Poptimize()` would make the MSN TV 2 contact an external web service hosted on `http://poptimize.msn.com/poptimize.dll`, which would give the MSN TV 2 the access numbers it would need to dial locally. This service is still up and is still used for MSN Dial-up, but the specific request the MSN TV 2 sends no longer works on the servers. Poptimization is covered [here](Poptimization-(MSNIA)).
+    - The LocalPOP connector, if it doesn't exist, is likely created with the following code:
+        ```js
+        var connector = GetConnectorByName("LocalPOP");
+        if (connector == null) {
+           connector = tvShell.ConnectionManager.MSNIAManager.Connectors.Add("modem");
+           connector.AreaCode = "";
+           connector.Exchange = "";
+           connector.DialingFlags = 0x00001000; //DIALFLAG_ISLOCAL
+           connector.Name = "LocalPOP";
+           connector.LocationName = "LocalPOP";
+           tvShell.ConnectionManager.Save(); // Make sure to save new connector
+        }
+        ```
     - It's assumed that if the local MSN access numbers were updated by the BoxCheck script, then it would set the `ErrorCode` property in `tvShell.ConnectionManager.WANManager` to `ConnectError_Reconnect` (integer value 9) and terminate execution, which would tell the box to go to the access numbers page to show the user which numbers they want to use. Whether this is 100% accurate to how the original script would work cannot be verified at the moment.
 - The script will then initiate account authentication through [Passport](#Passport) if the current user account has been set by the box for the service to authenticate. If the current user has not been set on the box and the script has not performed poptimization, it would immediately return the user to the login screen (i.e., set the `tvShell.ConnectionManager.ServiceState` property to `ReSignIn`).
 - If user authentication is successful, and specifically if the request for the MSN TV token is successful, then a callback configured by the service script will tell the service panel to go to UserCheck, using the Passport token for MSN TV as a query parameter.
@@ -299,7 +312,7 @@ There are two methods of initiating Passport authentication on the MSN TV 2: one
 
 ## 5.x (IDCRL)
 
-In the BoxCheck service script, various IDCRL related variables are defined. These include status codes meant to be used for event logging, and more importantly, an array containing a list of services for each service environment (production, PPE, and integration) that the MSN TV 2 should authenticate on with the current user account. The services are stored as sequential arguments in a single array, with each service consisting of the domain of the service, its service policy, and two integers that have an unknown purpose and usually have a value of 0. The array will look something like this:
+In the BoxCheck service script, various IDCRL related variables are defined. These include status codes meant to be used for event logging, which are present in the firmware's idcrl.js script, and more importantly, an array containing a list of services for each service environment (production, PPE, and integration) that the MSN TV 2 should authenticate on with the current user account. The services are stored as sequential arguments in a single array, with each service consisting of the domain of the service, its service policy, and two integers that have an unknown purpose and usually have a value of 0. The array will look something like this:
 
 ```js
  var serviceArgs = new Array(); // [ProductionArgs, PPEArgs, INTArgs]
