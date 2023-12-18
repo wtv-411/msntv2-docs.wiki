@@ -300,6 +300,26 @@ Identical to `BoxCheck::Authorize`. UserCheck request is sent to `UserCheck::ReA
 
 Similar to `UserCheck::Authorize`. According to MSN TV 2 event logs, once the script sent by this service was executed, it would not auto-redirect the user to the MSN TV home page, and it would not set the current user as authorized (likely because they would already be recognized as authorized by the box).
 
+# Mail check
+
+MSN TV 2 allows for an account with a saved password to be checked for new mail at a specific time. When the MSN TV 2 is plugged in and turned off, and the time reaches the one specified for mail checks, the box will temporarily turn on and connect to the `mail::check` service to check if the account has new mail.
+
+## `CheckMail`
+
+* Endpoints: `/apps/connection/CheckMail.aspx?phase=CheckMail&purpose=CheckMail` (SG)
+
+* Methods Used: GET
+
+This service is the one specified in the local `mail::check` service that would have been defined by the login servers. It would send over a script to automatically authenticate the target user for mail services by calling an IDCRL function and passing the mail domain to it (`mail.services.live.com` or `www.hotmail.msn.com`). In event logs, it is shown that the page triggers a call to the function `IDCRLAuthCredentialToService`, but it's likely that the original script would have called `IDCRLAuthenticateUserWithSavedPwd`, although this cannot be verified at the moment. Once the user is authenticated, the script will get the token and pass it to the next service, CheckMail2.
+
+## `CheckMail2`
+
+* Endpoints: `/apps/connection/CheckMail2.aspx?t={t}&p={p}` (SG)
+
+* Methods Used: GET(?)
+
+Validates the mail token retrieved from the previous CheckMail service to determine if it can check the target user's inbox for new mail. How this script originally worked is unknown, but it would presumably check if the user had new mail, and if they did, would light up the message light on the MSN TV 2 box and turn it back off.
+
 # Nightly login
 
 TODO
