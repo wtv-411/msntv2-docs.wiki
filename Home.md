@@ -15,7 +15,3 @@ Right now, this wiki will mostly document the MSN TV 2 service as that is the pa
 - [msn_tv2 repository by PolybiusProxy](https://github.com/polybiusproxy/msn_tv2) - Contains extracted CompressFS files from the MSN TV 2 firmware (4.3.6214.0)
 - [CompressFS tools (works with MSN TV 2 firmware partitions)](https://archive.org/details/compressfs-tools)
 - [MSN TV 2 archive on Midnight Channel archive](https://archive.midnightchannel.net/zefie/files/msntv2/) **(WARNING: Ads)**
-
-# Community
-
-- [WebTV/MSN TV Discord Server](https://discord.gg/qke279EUa8)
